@@ -1,0 +1,50 @@
+<h2>Dashboard</h2>
+
+<p>Welcome, {{ request.user.username }}</p>
+<h3>Showing: {{ filter_type|title }} tasks</h3>
+<a href="/task/create/">+ Add Task</a>
+<a href="/logout/">Logout</a>
+
+<hr>
+
+<!-- FILTER BUTTONS -->
+<div>
+    <a href="/?filter=all" {% if filter_type == 'all' %}style="font-weight:bold;"{% endif %}>All</a> |
+
+    <a href="/?filter=today" {% if filter_type == 'today' %}style="font-weight:bold;"{% endif %}>Today</a> |
+
+    <a href="/?filter=overdue" {% if filter_type == 'overdue' %}style="font-weight:bold;"{% endif %}>Overdue</a> |
+
+    <a href="/?filter=pending" {% if filter_type == 'pending' %}style="font-weight:bold;"{% endif %}>Pending</a> |
+
+    <a href="/?filter=completed" {% if filter_type == 'completed' %}style="font-weight:bold;"{% endif %}>Completed</a>
+</div>
+
+<hr>
+
+
+{% for task in tasks %}
+    <div>
+        <h3>
+            {% if task.completed %}
+                ✅ {{ task.title }}
+            {% else %}
+                ⏳ {{ task.title }}
+            {% endif %}
+        </h3>
+
+        <p>{{ task.description }}</p>
+        <p>Due: {{ task.due_date }}</p>
+
+        <a href="/task/update/{{ task.id }}/">Edit</a>
+
+        <form method="POST" action="/task/delete/{{ task.id }}/" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit">Delete</button>
+        </form>
+    </div>
+
+    <hr>
+{% empty %}
+    <p>No tasks yet.</p>
+{% endfor %}
